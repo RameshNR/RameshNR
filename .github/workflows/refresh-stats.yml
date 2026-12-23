@@ -1,0 +1,29 @@
+name: Refresh profile stats
+
+on:
+  schedule:
+    - cron: "23 2 * * *" # once a day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-stats
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/scripts/refresh_stats.py
+      # Commits as the Actions bot, so it never adds to the owner's contribution graph.
+      - name: Save changed cards
+        run: |
+          git add assets/stats
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh profile stats"
+          git push
