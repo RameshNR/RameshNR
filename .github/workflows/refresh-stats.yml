@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 .github/scripts/refresh_stats.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # Commits as the Actions bot, so it never adds to the owner's contribution graph.
       - name: Save changed cards
         run: |
